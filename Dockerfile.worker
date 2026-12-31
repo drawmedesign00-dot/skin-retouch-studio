@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /workspace
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libstdc++6 libgomp1 && rm -rf /var/lib/apt/lists/*
+COPY cloud/worker/requirements.txt /workspace/worker-requirements.txt
+RUN pip install --no-cache-dir -r /workspace/worker-requirements.txt
+COPY app /workspace/app
+COPY cloud/worker /workspace/cloud/worker
+RUN mkdir -p /workspace/app/models && python -c "from app.segmentation import MODEL_URL, MODEL_SHA256, MODEL_FILENAME; import urllib.request,hashlib,pathlib; p=pathlib.Path('app/models')/MODEL_FILENAME; urllib.request.urlretrieve(MODEL_URL,p); assert hashlib.sha256(p.read_bytes()).hexdigest()==MODEL_SHA256"
+CMD ["python", "-c", "import runpod; from cloud.worker.handler import handler; runpod.serverless.start({'handler': handler})"]

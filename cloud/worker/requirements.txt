@@ -1,0 +1,5 @@
+runpod>=1.7,<2
+boto3>=1.35,<2
+opencv-python-headless>=4.10,<5
+numpy>=1.26,<2.2
+mediapipe>=0.10.20,<0.11
